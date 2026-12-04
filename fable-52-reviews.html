@@ -23,34 +23,22 @@
 <main class="post">
   <p class="back"><a href="index.html">&larr; Owen Carlsen</a></p>
   <h1>Fable 5.2 vs 5.1 on 124 bugs from my own pull requests</h1>
-  <p class="byline">Owen Carlsen &middot; Nov 2026</p>
-<p>I switched my pull request (PR) reviewer from Claude Fable 5.1 to 5.2 after testing both on 82 reviews from my own PRs. In two runs each, 5.2 found 108 and 110 of 124 known blocking bugs, and 5.1 found 98 both times. At medium effort, 5.2 also cost 17% less per review.</p>
+  <p class="byline">Owen Carlsen &middot; Nov 2026 &middot; Revised Dec 3, 2026</p>
+<p>The first time I tested Claude Fable 5.2 as a possible replacement for my pull request reviewer, I gave it ten passages to summarize. It found 29 of 30 key facts. Fable 5.1 found 29 too. Pinbench recommended switching on the strength of that test. My reviewer spends its time looking for bugs in code.</p>
 
-<p>Anthropic <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">released Fable 5.2</a> on November 9. Fable reviews my PRs as a Claude Code subagent, so naturally I wanted to know whether to switch, and I decided to test it. But before I could even do that, I realized I had never pinned the reviewer's model. The reviews ran through Claude Code's <code>fable</code> alias. On the version I had, that alias resolved to Fable 5.1. The <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21321">changelog</a> for the release that adds 5.2 says the alias moves to 5.2. My reviewer would have changed on release day and nothing in my repo would have said so.</p>
+<p>I built a second test from 82 reviews of my own pull requests (PRs). At medium effort, Fable 5.2 found 108 and 110 of 124 known blocking bugs in two runs. Fable 5.1 found 98 both times. Fable 5.2 also cost 17% less per review, so I switched.</p>
 
-<p>That is the exact failure I built <a href="https://github.com/ocarlsen/pinbench">pinbench</a> to prevent. Pinbench is a command-line tool that compares two pinned models on my own tasks, and I wrote about pinning in <a href="https://www.ocarlsen.com/model-upgrades.html">Upgrading production models without guessing</a>. So I pinned the alias to 5.1 before updating, with one setting: <code>ANTHROPIC_DEFAULT_FABLE_MODEL=claude-fable-5-1</code>. Then I measured the two models the way pinbench always does: through the Claude API, each model ID pinned, at the effort my reviews already ran at.</p>
+<h2>Pinning the reviewer</h2>
 
-<h2>The first test was the wrong test</h2>
+<p>When Anthropic <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">released Fable 5.2</a> on November 9, I realized my Claude Code reviewer still ran through the <code>fable</code> alias. On the version I had, that alias resolved to Fable 5.1. The <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21321">changelog</a> said the alias would move to 5.2 when I updated. My reviewer would have changed without a diff in my repo.</p>
 
-<p>The quick answer came from pinbench's summary suite: ten short passages, a judge from another vendor, three key facts per passage.</p>
+<p>I pinned the alias to 5.1 before updating with <code>ANTHROPIC_DEFAULT_FABLE_MODEL=claude-fable-5-1</code>. I ran the tests through the Claude API using <a href="https://github.com/ocarlsen/pinbench">pinbench</a>, the command-line tool I built to compare pinned models on my own tasks. I wrote about the process in <a href="https://www.ocarlsen.com/model-upgrades.html">Upgrading production models without guessing</a>.</p>
 
-<div class="table-wrap">
-<table class="num">
-<tr><th>Summary suite, 10 passages</th><th>Fable 5.1</th><th>Fable 5.2</th><th>Result</th></tr>
-<tr><td>Key facts found, of 30</td><td>29</td><td>29</td><td>Same</td></tr>
-<tr><td>Claims the passage doesn't support</td><td>0</td><td>0</td><td>Same</td></tr>
-<tr><td>Cost per passage, list price</td><td>$0.011</td><td>$0.010</td><td>5.2 is 12% cheaper</td></tr>
-<tr><td>The one passage with an arithmetic error</td><td>Repeated it</td><td>Flagged it</td><td>5.2 caught it</td></tr>
-</table>
-</div>
-
-<p>Pinbench's verdict was RECOMMEND, meaning switch, but only for <i>summaries</i>. It says nothing about <i>code reviews</i>.</p>
-
-<p>The review suite that ships with pinbench is six tiny diffs with one planted bug each, and tiny diffs never go to Fable in my workflow. Fable gets the PRs that touch several files and a few hundred lines, so I needed a test made up of those.</p>
+<p>In the summary test, a judge from another vendor looked for three key facts per passage. Both models stuck to claims supported by the passages. Fable 5.2 flagged an arithmetic error that 5.1 repeated and cost 12% less per passage at list price ($0.010 vs. $0.011). Pinbench also ships with a review suite, but its six tiny diffs each have a single planted bug. The reviews I send to Fable span several files and a few hundred lines.</p>
 
 <h2>An answer key made of fixes</h2>
 
-<p>I ran a one-person company, now closed, whose operations ran on <a href="https://www.ocarlsen.com/cdh.html">about a hundred scheduled jobs</a>. Most of that code was written by AI agents, and PRs were reviewed by a model before they merged. A PR could be reviewed more than once, and each review was a round. When the reviewer found something, the agent that requested the review fixed it in a commit of its own, with a message like "review round 1: ..." naming what it fixed.</p>
+<p>I ran a one-person company, now closed, whose operations ran on about a hundred scheduled jobs. Most of that code was written by AI agents, and PRs were reviewed by a model before they merged. A PR could be reviewed more than once, and each review was a round. When the reviewer found something, the agent that requested the review fixed it in a commit of its own, with a message like "review round 1: ..." naming what it fixed.</p>
 
 <p>I used those commits as the answer key. For each one, I rebuilt the diff the reviewer saw just before the fix. A model then wrote down each defect the fix corrected, as a description of what was wrong in the code. I tested 82 of those reviews, from PRs for 60 tickets. They came to 209 total defects, which I bucketed into <i>blocking</i> and <i>non-blocking</i>.</p>
 
@@ -265,7 +253,7 @@
 
 <p>I kept my reviewer on Fable 5.2.</p>
     <p class="cta"><a href="https://www.linkedin.com/in/ocarlsen">Get in touch on LinkedIn</a></p>
-  <p class="written">How this was written: Claude drafted from my notes; I edited the draft and checked every claim against the code and logs.</p>
+  <p class="written">How this was written: Claude helped draft the original from my notes. Codex helped revise this version.</p>
   <footer>&copy; 2026 Owen Carlsen</footer>
 </main>
 </body>

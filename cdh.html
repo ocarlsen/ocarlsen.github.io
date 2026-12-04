@@ -21,7 +21,7 @@
   <p class="back"><a href="index.html">&larr; Owen Carlsen</a></p>
   <h1>What I built at Claire Daily Health</h1>
   <p class="byline">Owen Carlsen &middot; Nov 2026</p>
-<p>From June 2026 I was the founder and sole engineer of Claire Daily Health, a small San Francisco company. The first plan was a regulated telehealth product. LLM pipelines I designed and operated ran the company&rsquo;s day-to-day operations from June to November, and I took on the marketing myself to learn it firsthand. Demand didn&rsquo;t reach the bar I&rsquo;d set in advance, so I closed the company in November. This page describes the pipelines I built to run it, the website was only the storefront. The company ran behind it, in the jobs below.</p>
+<p>From June 2026 I was the founder and sole engineer of Claire Daily Health, a small San Francisco company. The first plan was a regulated telehealth product. LLM pipelines I designed and operated ran the company&rsquo;s day-to-day operations from June to November, and I took on the marketing myself to learn it firsthand. This page describes the pipelines I built to run it; the website was only the storefront.</p>
 
 <h2>What ran</h2>
 
@@ -29,7 +29,7 @@
 
 <p>The split between model and code was deliberate. A model did the judgment: reading a message and deciding what it asked for, writing the brief, reviewing a diff, drafting a post. Plain Python did the mechanics around it: the Gmail and Slack reads, the ledger writes, the schedules, the backups and the checks. 25 of the 105 jobs called a model, and the other 80 were plain Python.</p>
 
-<p>About half of the jobs were canaries. Each one tested one thing and posted to Slack only when the test failed, so a quiet channel meant every check had passed.</p>
+<p>About half of the jobs were canaries. Each one tested one thing and posted to Slack only when the test failed, and a watchdog alerted if any job missed its heartbeat, so a quiet channel meant every check had passed.</p>
 
 <div class="table-wrap"><table>
 <thead><tr><th>Jobs</th><th>Count</th><th>Called a model</th><th>One example</th></tr></thead>
@@ -73,7 +73,7 @@
 
 <p>The canaries and the reports posted 596 alerts of 85 kinds to Slack between late June and November. 71 percent got an automatic follow-up: a worker read the logs behind the alert and posted a recommended fix in the alert's thread, with a one-tap approval to run it. Every consequential action a model proposed worked that way, human in the loop: data deletions, model switches and eval runs waited on my tap, and code, not a model, ran the action I had approved. The one deletion without a tap was the retention backstop, a daily job with no model in it that deleted personal data once it passed the published window.</p>
 
-<h2>Agents and evals</h2>
+<h2 id="evals">Agents and evals</h2>
 
 <p>I built the company's AI voice and chat agents, and an eval harness for the chat agent. The chat agent answered from a knowledge base built from the company's own web pages, retrieved for each question (RAG), and every eval run first checked in code that retrieval was on and the index was built. The harness held 131 probes in nine suites: 82 grounding questions generated from the company's own content, and hand-written suites for fabrication, medical boundaries, privacy wording, over-refusal, persona and conversation mechanics. An LLM judge (LLM-as-a-judge) read each answer against the source text and returned its pass or fail as JSON in a fixed schema (structured outputs). Four suites were zero-tolerance gates, 29 probes in all, and one fail would block the agent from going public.</p>
 

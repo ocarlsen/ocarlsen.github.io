@@ -20,8 +20,10 @@
 <main class="post">
   <p class="back"><a href="index.html">&larr; Owen Carlsen</a></p>
   <h1>Upgrading production models without guessing</h1>
-  <p class="byline">Owen Carlsen &middot; Oct 2026</p>
-<p>In September I tested which model should judge my chat agent's answers for fabrication, against 99 answers I had labeled by hand. Claude Opus 5.5, the newer model, agreed with my labels on 83.8% of them, and Claude Opus 4.8 on 88.9%. Opus 5.5 also passed an answer with an invented product detail that Opus 4.8 caught. It was enough to keep Opus 4.8 as the judge. (That is one task and my own labels, and a gap that size could be noise, so it says nothing about which model is better in general.)</p>
+  <p class="byline">Owen Carlsen &middot; Oct 2026 &middot; Revised Dec 3, 2026</p>
+<p>My chat agent once stated a product detail its source never mentioned. When I replayed that answer in a judge test, Claude Opus 5.5 pointed out that the detail was absent from the source and passed the answer anyway. Claude Opus 4.8 caught the fabrication.</p>
+
+<p>I was testing which model should grade the agent's answers. On 99 answers I had labeled by hand, Claude Opus 5.5 agreed with my labels 83.8% of the time and Claude Opus 4.8 agreed 88.9% of the time. I kept Opus 4.8 as the judge. (That was one task, scored against my own labels, and a gap that size could be noise.)</p>
 
 <p>Every few weeks, one of the model vendors I depend on ships something new. At first I read the announcement, tried a few prompts, and switched if it felt better. That works until a new model is worse at your task and a user tells you.</p>
 
@@ -85,7 +87,7 @@
 
 <p class="sources">Numbers about my own pipeline (votes, scores, token counts and run costs) come from its benchmark result files, pull requests and decision log, checked October 17, 2026. They are private, so they are not linked. Vendor prices and defaults are as published on the dates checked.</p>
     <p class="cta"><a href="https://www.linkedin.com/in/ocarlsen">Get in touch on LinkedIn</a></p>
-  <p class="written">How this was written: Claude drafted from my notes; I edited the draft and checked every claim against the code and logs.</p>
+  <p class="written">How this was written: Claude helped draft the original from my notes. Codex helped revise this version.</p>
   <footer>&copy; 2026 Owen Carlsen</footer>
 </main>
 </body>
