@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What each step of a forecasting pipeline is worth | Owen Carlsen</title>
+<meta name="description" content="Three versions of one model&rsquo;s forecasts in the Forecasting Research Institute&rsquo;s live benchmark, scored side by side: what a calibration step and a fixed blend added, in my backtest and on FRI&rsquo;s leaderboard.">
+<meta property="og:title" content="What each step of a forecasting pipeline is worth">
+<meta property="og:description" content="Three versions of one model&rsquo;s forecasts in the Forecasting Research Institute&rsquo;s live benchmark, scored side by side: what a calibration step and a fixed blend added, in my backtest and on FRI&rsquo;s leaderboard.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.ocarlsen.com/forecastbench.html">
+<meta property="og:image" content="https://www.ocarlsen.com/forecastbench-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.ocarlsen.com/forecastbench.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" type="application/atom+xml" title="Owen Carlsen" href="feed.xml">
+</head>
+<body>
+<main class="post">
+  <p class="back"><a href="index.html">&larr; Owen Carlsen</a></p>
+  <h1>What each step of a forecasting pipeline is worth</h1>
+  <p class="byline">Owen Carlsen &middot; Dec 2026</p>
+<p>I entered <a href="https://www.forecastbench.org/">ForecastBench</a>, the Forecasting Research Institute's (FRI) live benchmark for LLM forecasting. Every two weeks FRI publishes a set of 500 questions about the future, and it scores each forecast as its question resolves.</p>
+
+<p>A forecasting pipeline usually puts steps on top of the model, such as a calibration step or a blend with the market price. I wanted to know what each step was worth by itself. So I built <a href="https://github.com/ocarlsen/forecasting-pipeline">a pipeline</a> that produces three forecasts from the same model and scores them side by side.</p>
+
+<p>In my backtest (the same pipeline run on eight past rounds, scored on the questions that have since resolved), the calibration step moved the score by effectively zero, and the blend made it slightly worse on dataset questions. On FRI's preliminary leaderboard, all three files score within 0.2 of each other.</p>
+
+<h2>The questions</h2>
+
+<p>Half of each set comes from prediction markets. In the Nov 8 set those were Kalshi, Polymarket and Metaculus. Each market question comes with the market's price on the day FRI froze the set. For the Nov 8 set that was October 29, 10 days before the due date. The price works as the crowd's probability, so "copy the market" is a baseline anyone can score.</p>
+
+<p>The other half are "dataset" questions built from public data, such as FRED economic series, stock prices, and conflict counts from ACLED. A typical one asks whether a value will be higher on a later date than on the due date, and in the Nov 8 set it asks about five dates: 7, 30, 90, 180 and 365 days out.</p>
+
+<p>My backtest scores are Brier scores: the squared difference between the forecast probability and the outcome (0 or 1), averaged over questions. Lower is better, and always answering 0.5 scores 0.250.</p>
+
+<h2>Three files from one model</h2>
+
+<p>FRI lets a team submit up to three files per round, so I submitted three versions of the same model's forecasts:</p>
+
+<ol>
+<li><b>raw</b>: the model's own probability, from one API call per question. The prompt includes the freeze-date price for a market question, so the raw forecast starts from the market's number.</li>
+<li><b>control</b>: the model's probability, moved 20% of the way toward a reference number. For a market question the reference is the market price. For a dataset question it is how often similar past questions resolved yes. I chose 20% to keep the control mostly the model's own forecast. Copying the market price outright is already its own baseline in the results.</li>
+<li><b>platt</b>: Platt scaling, a small logistic fit on the model's own past forecasts against how they resolved.</li>
+</ol>
+
+<p>I added the control to check the Platt result. If Platt beats raw, the control shows whether a fixed blend that learns nothing would have done as well.</p>
+
+<h2>Keeping the answers out</h2>
+
+<p>The model has no web access. A backtest with live search would let it look up outcomes that had already happened.</p>
+
+<p>The pipeline also refuses to use a model on any round that is not after that model's training cutoff, as published by Anthropic, since a model trained past the due date may have seen the answer.</p>
+
+<p>Calibration is fit only on outcomes that resolved before the round's due date. I filter that row by row, not round by round, because a dataset question can resolve up to a year after its own round. An older round can still hold rows that had not resolved yet.</p>
+
+<h2>Picking the model blind</h2>
+
+<p>I had to pick one model before the first round, because a team can't change a submission's model after posting. So I backtested three candidates, Claude Haiku 4.5, Sonnet 5 and Opus 5.5, on eight past rounds from July 5 to October 11, 2026. Every one of those rounds is after every candidate's cutoff. Each round was a sample of 150 questions, and the whole backtest cost $12.92.</p>
+
+<p>The <code>fbe pick</code> command shuffled the three models under the labels A, B and C, applied the rule I set before running it (lowest raw Brier, ties to the cheaper model), and only then showed which model was which.</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Label</th><th>Model</th><th>Overall raw Brier, 1,335 rows each</th></tr>
+<tr><td>A</td><td>Claude Opus 5.5</td><td>0.137</td></tr>
+<tr><td>C</td><td>Claude Sonnet 5</td><td>0.160</td></tr>
+<tr><td>B</td><td>Claude Haiku 4.5</td><td>0.173</td></tr>
+</table>
+</div>
+
+<p>Overall is the mean of the market score and the dataset score, so it is not the row-weighted average of the table in the next section.</p>
+
+<p>Opus 5.5 had the lowest raw Brier score, meaning its forecasts were closest to what actually happened. Part of its lead over the other two is recency, though. Its training cutoff is about 5 days before the first backtest round, and Haiku 4.5's is about 11 months before it, so Opus 5.5 had seen far more of the run-up to the questions.</p>
+
+<p>The backtest's forecasts also became the training data for the Platt step in the live rounds.</p>
+
+<h2>What the backtest found</h2>
+
+<p>Here are Opus 5.5's scores by question type:</p>
+
+<div class="table-wrap">
+<table>
+<tr><th>Rows</th><th>raw</th><th>control</th><th>platt</th><th>copy the market</th><th>always 0.5</th></tr>
+<tr><td>Market, 196</td><td>0.113</td><td>0.114</td><td>0.115</td><td>0.117</td><td>0.250</td></tr>
+<tr><td>Dataset, 1,139</td><td>0.158</td><td>0.161</td><td>0.158</td><td>n/a</td><td>0.250</td></tr>
+</table>
+</div>
+
+<p>The differences are small, so I checked whether they were more than noise. I redrew the questions at random 4,000 times and recomputed each difference:</p>
+
+<figure class="errorbars eb-zeroline">
+<style>
+  .errorbars td.eb-cell { width: 40%; min-width: 96px; vertical-align: middle; }
+  .errorbars .eb-ci { color: var(--muted); font-size: 0.85em; }
+  .errorbars svg { width: 100%; height: auto; display: block; }
+  .eb-zeroline td.eb-cell { background-image: repeating-linear-gradient(to bottom, var(--muted) 0 4px, transparent 4px 7px); background-size: 1.5px 7px; background-repeat: repeat-y; background-origin: content-box; background-clip: border-box; background-position: 34.67% 0; }   /* the zero line: one dashed line through every row, at x=0 on the bars' shared scale */
+  .errorbars tr.eb-group td:not(.eb-cell) { font-weight: 600; padding-top: 14px; }
+  .eb-whisker { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+  .eb-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+</style>
+<div class="table-wrap">
+<table>
+<tr><th>Compared with the model</th><th>Difference<br><span class="eb-ci">95% interval</span></th><th></th></tr>
+<tr class="eb-group"><td colspan="2">Market questions, 196</td><td class="eb-cell"></td></tr>
+<tr><td>Platt</td><td class="num">+0.0017<br><span class="eb-ci">&minus;0.0020 to +0.0057</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Platt minus the model, market: +0.0017, 95% interval minus 0.0020 to +0.0057"><line x1="38.7" y1="12" x2="156.7" y2="12" class="eb-whisker"/><line x1="38.7" y1="7" x2="38.7" y2="17" class="eb-whisker"/><line x1="156.7" y1="7" x2="156.7" y2="17" class="eb-whisker"/><circle cx="95.4" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>Control</td><td class="num">+0.0005<br><span class="eb-ci">&minus;0.0003 to +0.0012</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Control minus the model, market: +0.0005, 95% interval minus 0.0003 to +0.0012"><line x1="64.7" y1="12" x2="87.7" y2="12" class="eb-whisker"/><line x1="64.7" y1="7" x2="64.7" y2="17" class="eb-whisker"/><line x1="87.7" y1="7" x2="87.7" y2="17" class="eb-whisker"/><circle cx="77.0" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>Copying the price</td><td class="num">+0.0035<br><span class="eb-ci">&minus;0.0003 to +0.0074</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Copying the price minus the model, market: +0.0035, 95% interval minus 0.0003 to +0.0074"><line x1="64.7" y1="12" x2="182.8" y2="12" class="eb-whisker"/><line x1="64.7" y1="7" x2="64.7" y2="17" class="eb-whisker"/><line x1="182.8" y1="7" x2="182.8" y2="17" class="eb-whisker"/><circle cx="123.0" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr class="eb-group"><td colspan="2">Dataset questions, 1,139 rows</td><td class="eb-cell"></td></tr>
+<tr><td>Platt</td><td class="num">+0.0005<br><span class="eb-ci">&minus;0.0011 to +0.0021</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Platt minus the model, dataset: +0.0005, 95% interval minus 0.0011 to +0.0021"><line x1="52.5" y1="12" x2="101.5" y2="12" class="eb-whisker"/><line x1="52.5" y1="7" x2="52.5" y2="17" class="eb-whisker"/><line x1="101.5" y1="7" x2="101.5" y2="17" class="eb-whisker"/><circle cx="77.0" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>Control</td><td class="num">+0.0028<br><span class="eb-ci">+0.0008 to +0.0047</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Control minus the model, dataset: +0.0028, 95% interval +0.0008 to +0.0047"><line x1="81.6" y1="12" x2="141.4" y2="12" class="eb-whisker"/><line x1="81.6" y1="7" x2="81.6" y2="17" class="eb-whisker"/><line x1="141.4" y1="7" x2="141.4" y2="17" class="eb-whisker"/><circle cx="112.3" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+</table>
+</div>
+<figcaption>Each row is that forecast&rsquo;s Brier score minus the model&rsquo;s own forecast (raw). Brier is lower-is-better, so a positive difference means it scored worse than the model. Dots are the difference, lines are the 95% interval, and the dashed line is zero. All rows share one scale. (Copying the price has no dataset row, since dataset questions have no market price.)</figcaption>
+</figure>
+
+<p>Platt changed the score by effectively zero.</p>
+
+<p>Copying the price wasn't clearly better or worse than the model: its interval includes zero, so on these 196 market rows I can't tell the model from copying the price.</p>
+
+<p>The control was measurably worse than the model on dataset questions: its interval is above zero. The past base rates it blends toward did not hold in these rounds.</p>
+
+<p>The control did help the two weaker models on market questions, because it pulls their forecasts toward the price. A gain from moving toward the price is not a gain from calibration, and the control is how I tell the two apart.</p>
+
+<p>The market questions in the backtest that have resolved so far are the ones that resolve early. The 180-day and 365-day horizons have not resolved yet. And this is plain Brier, not FRI's difficulty-adjusted index, so these numbers can't be compared with the leaderboard's.</p>
+
+<h2>What the code review found</h2>
+
+<p>I built and tested the pipeline offline first, against a stub model that costs nothing. Before the first paid call, I had Claude Fable review the code. Two of the problems it found would have made the API reject every request, and a third would have hidden that.</p>
+
+<p>First, the Batch API would have refused the requests. Each request needs an id of at most 64 letters, digits, dashes or underscores, and I was using FRI's question ids. Polymarket ids are 66 characters long, and DBnomics and some Kalshi ids contain dots, so 23% to 30% of the ids in every set broke the rule. The fix was a synthetic id for each request, with a map back to the question.</p>
+
+<p>Second, once that was fixed, every request would have failed on the answer format. The schema limited each probability to between 0 and 1, and the API's structured-output check refuses those limits. The range check moved into my own code.</p>
+
+<p>Third, the pipeline filled any failed answer with 0.5. So a run where every call failed would still have written three files that passed validation, with every forecast at 0.5, under my name. The fix is a rule: if more than 2% of a round's calls fail, the pipeline refuses to write the files.</p>
+
+<p>Then I spent $0.04 on a four-question smoke test. After the backtest I ran a full dress rehearsal on the October 25 set: 500 questions, no failures, three valid files, for $2.53.</p>
+
+<h2>The Nov 8 round</h2>
+
+<p>I submitted the Nov 8 round on November 7: 250 market and 250 dataset questions, three files, no failed calls. (The files went in before FRI's November 13 rule that allows only one public file per round, so the leaderboard lists all three under my name.)</p>
+
+<h3>Preliminary score</h3>
+
+<p>FRI's leaderboard uses a difficulty-adjusted score, not plain Brier. Higher is better, and always answering 0.5 scores 50.0. The preliminary leaderboard has dataset questions only, 242 of them for my files. This is its December 2 update, and the numbers will move as more questions resolve:</p>
+
+<figure class="errorbars eb-mineline">
+<style>
+  .eb-mineline td.eb-cell { background-image: repeating-linear-gradient(to bottom, var(--accent) 0 2px, transparent 2px 5px); background-size: 1.5px 5px; background-repeat: repeat-y; background-origin: content-box; background-clip: border-box; background-position: 47.70% 0; }   /* dotted line at 60.8 on the 57-65 scale */
+  .eb-whisker.eb-ref { stroke: var(--muted); }
+  .eb-dot.eb-ref { fill: var(--muted); }
+  .errorbars tr.eb-mine td { background-color: color-mix(in srgb, var(--accent) 9%, transparent); }
+</style>
+<div class="table-wrap">
+<table>
+<tr><th>Forecaster</th><th>Score<br><span class="eb-ci">95% interval</span></th><th></th></tr>
+<tr><td>Superforecaster median<br><span class="eb-ci">FRI, 521 questions</span></td><td class="num">63.3<br><span class="eb-ci">62.1 to 64.7</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Superforecaster median: 63.3, 95% interval 62.1 to 64.7"><line x1="125.3" y1="12" x2="185.1" y2="12" class="eb-whisker eb-ref"/><line x1="125.3" y1="7" x2="125.3" y2="17" class="eb-whisker eb-ref"/><line x1="185.1" y1="7" x2="185.1" y2="17" class="eb-whisker eb-ref"/><circle cx="152.9" cy="12" r="4.5" class="eb-dot eb-ref"/></svg></td></tr>
+<tr class="eb-mine"><td>raw<br><span class="eb-ci">mine, 242 questions</span></td><td class="num">60.9<br><span class="eb-ci">59.9 to 61.9</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="raw: 60.9, 95% interval 59.9 to 61.9"><line x1="74.7" y1="12" x2="120.7" y2="12" class="eb-whisker"/><line x1="74.7" y1="7" x2="74.7" y2="17" class="eb-whisker"/><line x1="120.7" y1="7" x2="120.7" y2="17" class="eb-whisker"/><circle cx="97.7" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr class="eb-mine"><td>platt<br><span class="eb-ci">mine, 242 questions</span></td><td class="num">60.9<br><span class="eb-ci">59.8 to 62.0</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="platt: 60.9, 95% interval 59.8 to 62.0"><line x1="72.4" y1="12" x2="123.0" y2="12" class="eb-whisker"/><line x1="72.4" y1="7" x2="72.4" y2="17" class="eb-whisker"/><line x1="123.0" y1="7" x2="123.0" y2="17" class="eb-whisker"/><circle cx="97.7" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr class="eb-mine"><td>control<br><span class="eb-ci">mine, 242 questions</span></td><td class="num">60.7<br><span class="eb-ci">59.4 to 62.0</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="control: 60.7, 95% interval 59.4 to 62.0"><line x1="63.2" y1="12" x2="123.0" y2="12" class="eb-whisker"/><line x1="63.2" y1="7" x2="63.2" y2="17" class="eb-whisker"/><line x1="123.0" y1="7" x2="123.0" y2="17" class="eb-whisker"/><circle cx="93.1" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>Public median<br><span class="eb-ci">FRI, 521 questions</span></td><td class="num">58.9<br><span class="eb-ci">57.3 to 60.6</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Public median: 58.9, 95% interval 57.3 to 60.6"><line x1="14.9" y1="12" x2="90.8" y2="12" class="eb-whisker eb-ref"/><line x1="14.9" y1="7" x2="14.9" y2="17" class="eb-whisker eb-ref"/><line x1="90.8" y1="7" x2="90.8" y2="17" class="eb-whisker eb-ref"/><circle cx="51.7" cy="12" r="4.5" class="eb-dot eb-ref"/></svg></td></tr>
+</table>
+</div>
+<figcaption>Higher is better. Dots are the score and lines are the 95% interval, on one scale from 57 to 65. My three files are the shaded rows, in blue, and the dotted line at 60.8 marks where they landed. FRI&rsquo;s two reference rows are in grey and were scored on a larger set of questions.</figcaption>
+</figure>
+
+<p>The three files are within 0.2 of each other, and each interval contains all three scores. So on these questions the calibration step barely moved the needle, as in the backtest. The control is 0.2 worse, the same direction as in the backtest, but its interval overlaps the other two.</p>
+
+<p>FRI marks the superforecasters as better than each of my files, and each of my files as likely better than the public median.</p>
+
+<p class="sources">The code, the method and the full backtest tables are in <a href="https://github.com/ocarlsen/forecasting-pipeline">forecasting-pipeline</a> on GitHub.</p>
+    <p class="cta"><a href="https://www.linkedin.com/in/ocarlsen">Get in touch on LinkedIn</a></p>
+  <p class="written">How this was written: Claude drafted from my notes; I edited the draft and checked every claim against the code and logs.</p>
+  <footer>&copy; 2026 Owen Carlsen</footer>
+</main>
+</body>
+</html>
