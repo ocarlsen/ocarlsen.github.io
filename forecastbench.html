@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What each step of a forecasting pipeline is worth | Owen Carlsen</title>
+<title>Testing calibration and blending on ForecastBench | Owen Carlsen</title>
 <meta name="description" content="Three versions of one model&rsquo;s forecasts in the Forecasting Research Institute&rsquo;s live benchmark, scored side by side: what a calibration step and a fixed blend added, in my backtest and on FRI&rsquo;s leaderboard.">
-<meta property="og:title" content="What each step of a forecasting pipeline is worth">
+<meta property="og:title" content="Testing calibration and blending on ForecastBench">
 <meta property="og:description" content="Three versions of one model&rsquo;s forecasts in the Forecasting Research Institute&rsquo;s live benchmark, scored side by side: what a calibration step and a fixed blend added, in my backtest and on FRI&rsquo;s leaderboard.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.ocarlsen.com/forecastbench.html">
@@ -22,11 +22,11 @@
 <body>
 <main class="post">
   <p class="back"><a href="index.html">&larr; Owen Carlsen</a></p>
-  <h1>What each step of a forecasting pipeline is worth</h1>
+  <h1>Testing calibration and blending on ForecastBench</h1>
   <p class="byline">Owen Carlsen &middot; Dec 2026</p>
 <p>I entered <a href="https://www.forecastbench.org/">ForecastBench</a>, the Forecasting Research Institute's (FRI) live benchmark for LLM forecasting. Every two weeks FRI publishes a set of 500 questions about the future, and it scores each forecast as its question resolves.</p>
 
-<p>A forecasting pipeline usually puts steps on top of the model, such as a calibration step or a blend with the market price. I wanted to know what each step was worth by itself. So I built <a href="https://github.com/ocarlsen/forecasting-pipeline">a pipeline</a> that produces three forecasts from the same model and scores them side by side.</p>
+<p>A forecasting pipeline usually puts steps on top of the model, such as a calibration step or a blend with the market price. I wanted to know whether those steps help by themselves. So I built <a href="https://github.com/ocarlsen/forecasting-pipeline">a pipeline</a> that produces three forecasts from the same model and scores them side by side.</p>
 
 <p>In my backtest (the same pipeline run on eight past rounds, scored on the questions that have since resolved), the calibration step moved the score by effectively zero, and the blend made it slightly worse on dataset questions. On FRI's preliminary leaderboard, all three files score within 0.2 of each other.</p>
 
