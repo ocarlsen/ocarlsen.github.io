@@ -4,7 +4,7 @@
   <link href="https://www.ocarlsen.com/"/>
   <link rel="self" href="https://www.ocarlsen.com/feed.xml"/>
   <id>https://www.ocarlsen.com/</id>
-  <updated>2026-12-09T16:00:00-08:00</updated>
+  <updated>2026-12-12T09:00:00-08:00</updated>
   <author><name>Owen Carlsen</name></author>
   <entry>
     <title>Testing calibration and blending on ForecastBench</title>
@@ -51,7 +51,7 @@
     <link href="https://www.ocarlsen.com/model-upgrades.html"/>
     <id>https://www.ocarlsen.com/model-upgrades.html</id>
     <published>2026-10-18T17:41:11-07:00</published>
-    <updated>2026-12-03T20:30:00-08:00</updated>
+    <updated>2026-12-12T09:00:00-08:00</updated>
     <summary>How I pin, benchmark and blind-judge LLM upgrades in production, and what changed besides quality.</summary>
   </entry>
 </feed>

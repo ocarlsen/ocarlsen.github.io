@@ -20,7 +20,7 @@
 <main class="post">
   <p class="back"><a href="index.html">&larr; Owen Carlsen</a></p>
   <h1>Upgrading production models without guessing</h1>
-  <p class="byline">Owen Carlsen &middot; Oct 2026 &middot; Revised Dec 3, 2026</p>
+  <p class="byline">Owen Carlsen &middot; Oct 2026 &middot; Revised Dec 12, 2026</p>
 <p>My chat agent once stated a product detail its source never mentioned. When I replayed that answer in a judge test, Claude Opus 5.5 pointed out that the detail was absent from the source and passed the answer anyway. Claude Opus 4.8 caught the fabrication.</p>
 
 <p>I was testing which model should grade the agent's answers. On 99 answers I had labeled by hand, Claude Opus 5.5 agreed with my labels 83.8% of the time and Claude Opus 4.8 agreed 88.9% of the time. I kept Opus 4.8 as the judge. (That was one task, scored against my own labels, and a gap that size could be noise.)</p>
@@ -71,7 +71,7 @@
 
 <h2>At a team's scale</h2>
 
-<p>I built this alone, and a single judge voting on 13 inputs is what one person can afford. The shape is the staged release I've run for years on larger systems, from QA through UAT to production, with sign-off from the teams that depend on it, and a model bump deserves the same gate. With a team, I'd keep that shape and change the scale:</p>
+<p>I built this alone, and a single judge voting on 13 inputs is what one person can afford. The shape is the staged release I've run for years on larger systems, from Dev to Production, with sign-off from the teams that depend on it, and a model bump deserves the same gate. With a team, I'd keep that shape and change the scale:</p>
 
 <ul>
   <li>The pin registry stays in code, with an owner for each slot, and every bump is a reviewed pull request that links its eval.</li>
@@ -87,7 +87,7 @@
 
 <p class="sources">Numbers about my own pipeline (votes, scores, token counts and run costs) come from its benchmark result files, pull requests and decision log, checked October 17, 2026. They are private, so they are not linked. Vendor prices and defaults are as published on the dates checked.</p>
     <p class="cta"><a href="https://www.linkedin.com/in/ocarlsen">Get in touch on LinkedIn</a></p>
-  <p class="written">How this was written: Claude helped draft the original from my notes. Codex helped revise this version.</p>
+  <p class="written">How this was written: Claude helped draft the original from my notes. Codex and Claude helped revise it.</p>
   <footer>&copy; 2026 Owen Carlsen</footer>
 </main>
 </body>
