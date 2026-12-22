@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opus 5.6 vs 5.5 on 132 of my own code reviews | Owen Carlsen</title>
+<meta name="description" content="Opus 5.6 against 5.5 on real bugs from my own PRs: a switch rule written before the first run, an answer key I had to fix, and the update that would have switched my models without a test.">
+<meta property="og:title" content="Opus 5.6 vs 5.5 on 132 of my own code reviews">
+<meta property="og:description" content="Opus 5.6 against 5.5 on real bugs from my own PRs: a switch rule written before the first run, an answer key I had to fix, and the update that would have switched my models without a test.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.ocarlsen.com/opus-56-reviews.html">
+<meta property="og:image" content="https://www.ocarlsen.com/opus-56-reviews-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.ocarlsen.com/opus-56-reviews.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" type="application/atom+xml" title="Owen Carlsen" href="feed.xml">
+</head>
+<body>
+<main class="post">
+  <p class="back"><a href="index.html">&larr; Owen Carlsen</a></p>
+  <h1>Opus 5.6 vs 5.5 on 132 of my own code reviews</h1>
+  <p class="byline">Owen Carlsen &middot; Dec 2026</p>
+<p>Claude Opus 5.6 appeared in Anthropic's model list on December 21. I tested it against Opus 5.5 as a code reviewer on 132 reviews from my own pull requests (PRs). Opus 5.6 found 79.2% of the known blocking bugs, and Opus 5.5 found 70.8%. It also cost 9% less per review. I wrote down the rule for switching before the first paid call, and Opus 5.6 passed it, so I switched the pin.</p>
+
+<h2>Pinning every slot</h2>
+
+<p>In <a href="model-upgrades.html">Upgrading production models without guessing</a> I wrote that every job calls an exact model version. My own coding setup didn't. The sessions, builders and reviewers I run in Claude Code got their models from a config file of aliases: <code>opus</code>, <code>sonnet</code> and <code>fable</code>. Only <code>fable</code> was pinned, since <a href="fable-52-reviews.html">November</a>.</p>
+
+<p>Claude Code maps each alias to an exact model id with an environment variable, such as <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code>. I pinned <code>opus</code> to <code>claude-opus-5-5</code> and <code>sonnet</code> to <code>claude-sonnet-5-5</code>. I also added a check that fails when any slot in the config resolves to anything but an exact id, and it runs weekly. Later that day I updated Claude Code to 2.1.354. Its docs say that version moves <code>opus</code> to Opus 5.6 and <code>sonnet</code> to Sonnet 5.6. Without the pins, the update would have switched both with no test.</p>
+
+<h2>A bigger test</h2>
+
+<p>The November test used 82 reviews from the company I ran, now closed. Each answer key came from the commits that fixed what a review found. I wanted more reviews, so I added PRs from my own GitHub repos merged since November 13 that got a "changes requested" verdict from my reviewer. There were 180 such PRs, with 229 review rounds, across 13 repos.</p>
+
+<p>For each round, the answer key is the blocking findings that the next fix round actually changed. A finding counts as changed when the fix edits lines near the ones it cites, or adds or removes code it quotes. Each model got the diff, the PR description or ticket, and as many of the changed files as fit. After I dropped PRs with no code and rounds I couldn't rebuild, the old and new reviews together came to 210, with 311 blocking bugs.</p>
+
+<p>Before the paid runs, I had three models check a sample: Fable 5.2, gpt-6.1-sol, and gpt-6.2-astra through Codex. That check led me to 7 of the 82 older items that gave away some or all of their own answers. I had taken each ticket's text from just before the fix was committed, and by then some of the review's findings had been written into it. I switched to the ticket as it stood on the date of the reviewed commit, and dropped one item that didn't fix. I also filled in answer keys that were missing bugs, and left out 2 that I couldn't complete.</p>
+
+<p>Those 7 items were in <a href="fable-52-reviews.html">my November article</a> on Fable 5.2 too, so I added a correction there. Without them, the order of the models is the same.</p>
+
+<h2>A rule written before the run</h2>
+
+<p>The rule was set before the first paid call. Opus 5.6 replaces 5.5 if its blocking-bug recall is no more than 5 points worse, at the lower end of a one-sided 95% interval, and it costs no more than 125% as much per review. Each review I ran came from a different PR or ticket, and the interval comes from resampling those reviews.</p>
+
+<p>The plan was all 210 reviews. I had about $114 of promotional API credit, and a 5-review pilot showed the full run would cost more. I ran 80 reviews, then wrote down a cut to whatever the remaining credit covered, before running the rest. That came to 52 more reviews, so the result covers 132, and 78 reviews were not run. The cut was made after I had seen the first 80, so I report them separately below.</p>
+
+<p>Both models ran at medium effort through the Message Batches API, and Claude Fable 5.2 graded every review against the answer key at medium effort, without seeing which model wrote it.</p>
+
+<h2>Results</h2>
+
+<div class="table-wrap">
+<table class="num">
+<tr><th></th><th>Opus 5.5</th><th>Opus 5.6</th></tr>
+<tr><td>Blocking bugs found, of 202</td><td>143 (70.8%)</td><td>160 (79.2%)</td></tr>
+<tr><td>All defects found, of 264</td><td>168 (63.6%)</td><td>187 (70.8%)</td></tr>
+<tr><td>False positives per review, as graded by Fable</td><td>1.20</td><td>0.36</td></tr>
+<tr><td>Cost per review, batch price</td><td>$0.166</td><td>$0.151</td></tr>
+</table>
+</div>
+
+<p>Per review, Opus 5.6 found more blocking bugs on 23, fewer on 8, and the same number on 101. Each difference below has its 95% interval:</p>
+
+<figure class="errorbars eb-zeroline">
+<style>
+  .errorbars td.eb-cell { width: 40%; min-width: 96px; vertical-align: middle; }
+  .errorbars .eb-ci { color: var(--muted); font-size: 0.85em; }
+  .errorbars svg { width: 100%; height: auto; display: block; }
+  .eb-zeroline td.eb-cell { background-image: repeating-linear-gradient(to bottom, var(--muted) 0 4px, transparent 4px 7px); background-size: 1.5px 7px; background-repeat: repeat-y; background-origin: content-box; background-clip: border-box; background-position: 25.77% 0; }
+  .eb-whisker { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+  .eb-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+</style>
+<div class="table-wrap">
+<table>
+<tr><th>Opus 5.6 minus Opus 5.5, recall</th><th>Points<br><span class="eb-ci">95% interval</span></th><th></th></tr>
+<tr><td>Blocking bugs, all 132 reviews<br><span class="eb-ci">202 bugs, the number the rule used</span></td><td class="num">+8.4<br><span class="eb-ci">+2.9 to +14.2</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Blocking bugs, all 132 reviews: +8.4 points, 95% interval +2.9 to +14.2"><line x1="71.6" y1="12" x2="149.8" y2="12" class="eb-whisker"/><line x1="71.6" y1="7" x2="71.6" y2="17" class="eb-whisker"/><line x1="149.8" y1="7" x2="149.8" y2="17" class="eb-whisker"/><circle cx="109.7" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>All defects, all 132 reviews<br><span class="eb-ci">264 defects</span></td><td class="num">+7.2<br><span class="eb-ci">+2.0 to +12.5</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="All defects, all 132 reviews: +7.2 points, 95% interval +2.0 to +12.5"><line x1="65.4" y1="12" x2="138.1" y2="12" class="eb-whisker"/><line x1="65.4" y1="7" x2="65.4" y2="17" class="eb-whisker"/><line x1="138.1" y1="7" x2="138.1" y2="17" class="eb-whisker"/><circle cx="101.4" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>Blocking, without the 4 first reviewed by Claude Opus<br><span class="eb-ci">128 reviews, 196 bugs</span></td><td class="num">+8.2<br><span class="eb-ci">+2.5 to +14.0</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Blocking, without the 4 first reviewed by Claude Opus: +8.2 points, 95% interval +2.5 to +14.0"><line x1="68.8" y1="12" x2="148.5" y2="12" class="eb-whisker"/><line x1="68.8" y1="7" x2="68.8" y2="17" class="eb-whisker"/><line x1="148.5" y1="7" x2="148.5" y2="17" class="eb-whisker"/><circle cx="108.3" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>Blocking, first 80 reviews only<br><span class="eb-ci">124 bugs</span></td><td class="num">+9.7<br><span class="eb-ci">+2.5 to +17.1</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Blocking, first 80 reviews only: +9.7 points, 95% interval +2.5 to +17.1"><line x1="68.8" y1="12" x2="169.9" y2="12" class="eb-whisker"/><line x1="68.8" y1="7" x2="68.8" y2="17" class="eb-whisker"/><line x1="169.9" y1="7" x2="169.9" y2="17" class="eb-whisker"/><circle cx="118.7" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+<tr><td>Blocking, last 52 reviews only<br><span class="eb-ci">78 bugs</span></td><td class="num">+6.4<br><span class="eb-ci">&minus;2.5 to +15.8</span></td><td class="eb-cell"><svg viewBox="0 0 200 24" role="img" aria-label="Blocking, last 52 reviews only: +6.4 points, 95% interval minus 2.5 to +15.8"><line x1="34.2" y1="12" x2="160.9" y2="12" class="eb-whisker"/><line x1="34.2" y1="7" x2="34.2" y2="17" class="eb-whisker"/><line x1="160.9" y1="7" x2="160.9" y2="17" class="eb-whisker"/><circle cx="95.8" cy="12" r="4.5" class="eb-dot"/></svg></td></tr>
+</table>
+</div>
+<figcaption>Positive means Opus 5.6 found more. Dots are the measured difference and lines the 95% interval. All rows share one scale, from &minus;6 to +20 points, and the dashed line is zero.</figcaption>
+</figure>
+
+<p>The first row is the one the rule used. Its one-sided lower bound is +3.7 points, well above &minus;5, and Opus 5.6 cost 9% less per review. The last 52 reviews alone have an interval that crosses zero, which is what 52 reviews can show.</p>
+
+<h2>Caveats</h2>
+
+<p>Each model ran once. In November, I ran each Fable model twice on the same reviews, and the two runs disagreed on 10% to 18% of points.</p>
+
+<p>The answer keys come from my reviewer's findings, and most of those reviews were done by Fable. In 4 of the 132 reviews the original reviewer was Claude Opus, which could favor Opus 5.5. Without those 4, the difference is +8.2 points.</p>
+
+<p>I chose to stop at 132 after seeing the first 80, and the intervals don't account for that.</p>
+
+<p>104 of the 132 reviews come from two codebases, 52 from each.</p>
+
+<p>The judge is an Anthropic model grading two Anthropic models.</p>
+
+<p>Pinbench's cost estimates for the Claude Opus runs came out 2.3 to 4.5 times too high. They price every review at its full output budget of 32,000 tokens, and a review used about 6,300. The pilot and 132 reviews cost $101.78 in all.</p>
+
+<h2>Conclusion</h2>
+
+<p>I switched my Claude Code sessions and smaller code reviews to Opus 5.6. In this test it found more of the blocking bugs, raised fewer false positives by Fable's count, and cost less per review.</p>
+
+<p>The Claude Code update would have moved me to Opus 5.6 anyway. This time that would have been fine, but because I had pinned the model, I had a test result before I switched.</p>
+
+<p>I moved <code>sonnet</code> to 5.6 too, after a quick smoke test. That slot mostly writes code, and this test only measures reviewing it, so it needs a different test.</p>
+    <p class="cta"><a href="https://www.linkedin.com/in/ocarlsen">Get in touch on LinkedIn</a></p>
+  <p class="written">How this was written: Claude drafted from my notes; I edited the draft, and Claude and Codex checked the claims against the code and logs.</p>
+  <footer>&copy; 2026 Owen Carlsen</footer>
+</main>
+</body>
+</html>

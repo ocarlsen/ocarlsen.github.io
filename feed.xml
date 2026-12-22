@@ -4,8 +4,16 @@
   <link href="https://www.ocarlsen.com/"/>
   <link rel="self" href="https://www.ocarlsen.com/feed.xml"/>
   <id>https://www.ocarlsen.com/</id>
-  <updated>2026-12-12T09:00:00-08:00</updated>
+  <updated>2026-12-21T19:00:00-08:00</updated>
   <author><name>Owen Carlsen</name></author>
+  <entry>
+    <title>Opus 5.6 vs 5.5 on 132 of my own code reviews</title>
+    <link href="https://www.ocarlsen.com/opus-56-reviews.html"/>
+    <id>https://www.ocarlsen.com/opus-56-reviews.html</id>
+    <published>2026-12-21T19:00:00-08:00</published>
+    <updated>2026-12-21T19:00:00-08:00</updated>
+    <summary>Opus 5.6 against 5.5 on real bugs from my own PRs: a switch rule written before the first run, an answer key I had to fix, and the update that would have switched my models without a test.</summary>
+  </entry>
   <entry>
     <title>Testing calibration and blending on ForecastBench</title>
     <link href="https://www.ocarlsen.com/forecastbench.html"/>
@@ -19,7 +27,7 @@
     <link href="https://www.ocarlsen.com/fable-52-reviews.html"/>
     <id>https://www.ocarlsen.com/fable-52-reviews.html</id>
     <published>2026-11-11T15:00:00-08:00</published>
-    <updated>2026-12-03T20:30:00-08:00</updated>
+    <updated>2026-12-21T19:00:00-08:00</updated>
     <summary>Fable 5.2 against 5.1 on 124 real blocking bugs from my own PRs: what each caught, what it cost per bug, and the alias that would have switched my reviewer without telling me.</summary>
   </entry>
   <entry>
